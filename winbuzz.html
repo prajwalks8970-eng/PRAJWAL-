@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WinBuzz - Sports Betting</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #1a1a2e; color: #e0e0e0; font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; }
+
+  /* TOP NAV */
+  .top-bar {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    border-bottom: 2px solid #c9a227;
+    display: flex; align-items: center; padding: 0 12px; height: 52px; gap: 12px;
+  }
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .logo-icon { background: #c9a227; border-radius: 6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; color: #1a1a1a; }
+  .logo-text { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: 1px; }
+  .logo-text span { color: #c9a227; }
+  .top-bar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .search-box { background: #333; border: 1px solid #555; border-radius: 20px; padding: 6px 14px; color: #ccc; font-size: 12px; width: 180px; outline: none; }
+  .search-box::placeholder { color: #888; }
+  .btn-login { background: transparent; border: 1px solid #c9a227; color: #c9a227; padding: 6px 18px; border-radius: 4px; cursor: pointer; font-weight: 600; }
+  .btn-login:hover { background: #c9a227; color: #1a1a1a; }
+  .btn-register { background: linear-gradient(135deg, #c9a227, #e8c547); border: none; color: #1a1a1a; padding: 6px 18px; border-radius: 4px; cursor: pointer; font-weight: 700; }
+  .btn-register:hover { opacity: 0.9; }
+  .btn-rules { background: transparent; border: 1px solid #555; color: #ccc; padding: 6px 14px; border-radius: 4px; cursor: pointer; }
+
+  /* SPORT NAV */
+  .sport-nav {
+    background: #111; border-bottom: 1px solid #333;
+    display: flex; align-items: center; overflow-x: auto; white-space: nowrap;
+    scrollbar-width: none; height: 36px; padding: 0 8px;
+  }
+  .sport-nav::-webkit-scrollbar { display: none; }
+  .sport-nav-item { padding: 0 12px; height: 36px; display: inline-flex; align-items: center; cursor: pointer; color: #bbb; font-size: 11.5px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .sport-nav-item:hover { color: #fff; }
+  .sport-nav-item.active { color: #fff; background: #e84393; border-bottom: 2px solid #e84393; }
+  .sport-nav-dot { color: #555; padding: 0 2px; font-size: 8px; }
+
+  /* MAIN LAYOUT */
+  .main { display: flex; height: calc(100vh - 88px); overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar { width: 220px; min-width: 220px; background: #111; border-right: 1px solid #2a2a2a; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 #111; }
+  .sidebar-item { display: flex; align-items: center; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid #1e1e1e; transition: background 0.15s; gap: 10px; }
+  .sidebar-item:hover { background: #1e1e2e; }
+  .sidebar-item.active { background: #e84393; color: #fff; }
+  .sidebar-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+  .sidebar-label { flex: 1; font-size: 12px; font-weight: 500; }
+  .sidebar-arrow { color: #666; font-size: 10px; }
+  .sidebar-item.active .sidebar-arrow { color: #fff; }
+  .whatsapp-btn { display: flex; align-items: center; gap: 8px; padding: 10px 14px; cursor: pointer; color: #25d366; font-size: 11px; border-top: 1px solid #222; }
+  .whatsapp-icon { width: 22px; height: 22px; background: #25d366; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; }
+
+  /* CONTENT */
+  .content { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 #111; }
+
+  /* BANNER */
+  .banner-row { display: flex; gap: 6px; padding: 8px 8px 4px; overflow-x: auto; scrollbar-width: none; }
+  .banner-row::-webkit-scrollbar { display: none; }
+  .banner-card { min-width: 140px; height: 70px; border-radius: 8px; overflow: hidden; cursor: pointer; position: relative; flex-shrink: 0; }
+  .banner-card img { width: 100%; height: 100%; object-fit: cover; }
+  .banner-card-bg { width: 140px; height: 70px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; cursor: pointer; flex-shrink: 0; }
+
+  /* INPLAY SECTION */
+  .section-header { background: #1e1e1e; padding: 6px 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 10; }
+  .inplay-dot { width: 8px; height: 8px; background: #ff4444; border-radius: 50%; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .section-title { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+
+  /* MATCH TABLE */
+  .sport-section { margin-bottom: 2px; }
+  .sport-header { background: linear-gradient(90deg, #2a1f00, #3a2a05); padding: 6px 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #444; }
+  .sport-header-name { font-weight: 700; color: #c9a227; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; flex: 1; }
+  .tag { background: #1a5c1a; color: #4caf50; border: 1px solid #2d8c2d; border-radius: 3px; padding: 1px 6px; font-size: 10px; font-weight: 600; cursor: pointer; }
+  .tag.virtual { background: #1a1a5c; color: #6b6bff; border-color: #3333cc; }
+  .tag.premium { background: #3a1a00; color: #ff8c00; border-color: #cc5500; }
+
+  .match-row { display: flex; align-items: center; padding: 5px 8px; border-bottom: 1px solid #1e1e1e; min-height: 40px; cursor: pointer; transition: background 0.1s; }
+  .match-row:hover { background: #1a1a2a; }
+  .match-info { width: 260px; min-width: 260px; padding-right: 8px; }
+  .match-time { font-size: 10px; color: #ff6b6b; margin-bottom: 2px; }
+  .match-name { font-size: 11.5px; color: #e0e0e0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
+  .match-icons { display: flex; align-items: center; gap: 3px; margin-top: 2px; }
+  .mi { width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; flex-shrink: 0; }
+  .mi-live { background: #ff4444; color: #fff; }
+  .mi-tv { background: #444; color: #ccc; }
+  .mi-f { background: #1565c0; color: #fff; }
+  .mi-bm { background: #f57c00; color: #fff; }
+  .mi-t { background: #2e7d32; color: #fff; }
+  .mi-p { background: #6a1b9a; color: #fff; }
+  .mi-co { background: #00838f; color: #fff; }
+
+  .odds-cols { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+  .odds-cell { height: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 3px; cursor: pointer; transition: filter 0.1s; }
+  .odds-cell:hover { filter: brightness(1.15); }
+  .odds-cell.back { background: #6baed6; color: #000; }
+  .odds-cell.back-deep { background: #4292c6; color: #000; }
+  .odds-cell.lay { background: #fb8072; color: #000; }
+  .odds-cell.lay-deep { background: #ef3b2c; color: #000; }
+  .odds-cell.empty { background: #1e1e1e; }
+  .odds-val { font-size: 11px; font-weight: 700; }
+  .odds-sub { font-size: 9px; color: rgba(0,0,0,0.6); }
+  .odds-dash { color: #555; font-size: 14px; }
+
+  .col-headers { display: flex; align-items: center; padding: 3px 8px; background: #161616; border-bottom: 1px solid #222; }
+  .col-match-spacer { width: 260px; min-width: 260px; }
+  .col-labels { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+  .col-label { text-align: center; font-size: 10px; color: #888; font-weight: 600; padding: 2px 0; }
+  .col-label.back { color: #6baed6; }
+  .col-label.lay { color: #fb8072; }
+
+  /* RIGHT PANEL */
+  .right-panel { width: 260px; min-width: 260px; background: #0d0d0d; border-left: 1px solid #222; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 #111; }
+  .rp-title { background: #1a1a1a; padding: 8px 12px; font-size: 12px; font-weight: 700; color: #c9a227; border-bottom: 1px solid #333; }
+  .rp-game { height: 130px; overflow: hidden; cursor: pointer; position: relative; }
+  .rp-game-bg { width: 100%; height: 130px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
+  .rp-game-label { position: absolute; bottom: 8px; left: 12px; font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+
+  /* IPL TICKER */
+  .ipl-ticker { background: linear-gradient(90deg, #b8860b, #c9a227, #b8860b); padding: 2px 0; overflow: hidden; }
+  .ipl-ticker-inner { display: flex; animation: scroll-left 30s linear infinite; width: max-content; }
+  .ipl-ticker-inner span { padding: 0 20px; font-size: 11px; font-weight: 600; color: #1a1a1a; white-space: nowrap; }
+  @keyframes scroll-left { 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
+
+  /* RESPONSIVE */
+  @media(max-width:900px) { .right-panel { display: none; } .sidebar { width: 170px; min-width: 170px; } }
+  @media(max-width:600px) { .sidebar { display: none; } }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: #111; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- IPL TICKER -->
+<div class="ipl-ticker">
+  <div class="ipl-ticker-inner">
+    <span>🏏 IPL 2026</span>
+    <span>• Royal Challengers Bengaluru v Gujarat Titans — Live Now</span>
+    <span>• Delhi Capitals v Punjab Kings — Today 15:30</span>
+    <span>• Hyderabad Kingsmen v Islamabad United — Today 19:20</span>
+    <span>• India v Pakistan — Coming Soon</span>
+    <span>🏏 IPL 2026</span>
+    <span>• Royal Challengers Bengaluru v Gujarat Titans — Live Now</span>
+    <span>• Delhi Capitals v Punjab Kings — Today 15:30</span>
+    <span>• Hyderabad Kingsmen v Islamabad United — Today 19:20</span>
+    <span>• India v Pakistan — Coming Soon</span>
+  </div>
+</div>
+
+<!-- TOP NAV -->
+<div class="top-bar">
+  <div class="logo">
+    <div class="logo-icon">W<span style="font-size:9px">B</span></div>
+    <div class="logo-text">WIN<span>BUZZ</span></div>
+  </div>
+  <div class="top-bar-right">
+    <button class="btn-rules">RULES</button>
+    <input class="search-box" type="text" placeholder="🔍 Search Events">
+    <button class="btn-login">LOGIN</button>
+    <button class="btn-register">REGISTER</button>
+  </div>
+</div>
+
+<!-- SPORT NAV -->
+<div class="sport-nav">
+  <span class="sport-nav-item">IPL 2026</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">CRICKET</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">FOOTBALL</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">TENNIS</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item active">FANTASY 11</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">COCK FIGHT</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">POLITICS</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">CASINO</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">SPORTS BOOK</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">HORSE RACING</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">GREYHOUND RACING</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">BINARY</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">KABADDI</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">BASKETBALL</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">BASEBALL</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">TABLE TENNIS</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">VOLLEYBALL</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">ICE HOCKEY</span>
+  <span class="sport-nav-dot">•</span>
+  <span class="sport-nav-item">RUGBY</span>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-item" onclick="setActive(this,'Cricket')">
+      <div class="sidebar-icon" style="background:#1565c0">🏏</div>
+      <span class="sidebar-label">Cricket</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Football')">
+      <div class="sidebar-icon" style="background:#2e7d32">⚽</div>
+      <span class="sidebar-label">Football</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Tennis')">
+      <div class="sidebar-icon" style="background:#f9a825">🎾</div>
+      <span class="sidebar-label">Tennis</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item active" onclick="setActive(this,'Fantasy 11')">
+      <div class="sidebar-icon" style="background:#c62828">🏆</div>
+      <span class="sidebar-label">Fantasy 11</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Cock Fight')">
+      <div class="sidebar-icon" style="background:#6a1b9a">🐓</div>
+      <span class="sidebar-label">Cock Fight</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Politics')">
+      <div class="sidebar-icon" style="background:#37474f">🏛</div>
+      <span class="sidebar-label">Politics</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Casino')">
+      <div class="sidebar-icon" style="background:#b71c1c">🎰</div>
+      <span class="sidebar-label">Casino</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Sports book')">
+      <div class="sidebar-icon" style="background:#1b5e20">📖</div>
+      <span class="sidebar-label">Sports book</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Horse Racing')">
+      <div class="sidebar-icon" style="background:#4e342e">🐎</div>
+      <span class="sidebar-label">Horse Racing</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Greyhound Racing')">
+      <div class="sidebar-icon" style="background:#263238">🐕</div>
+      <span class="sidebar-label">Greyhound Racing</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Binary')">
+      <div class="sidebar-icon" style="background:#1a237e">📊</div>
+      <span class="sidebar-label">Binary</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Kabaddi')">
+      <div class="sidebar-icon" style="background:#880e4f">🤼</div>
+      <span class="sidebar-label">Kabaddi</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Basketball')">
+      <div class="sidebar-icon" style="background:#e65100">🏀</div>
+      <span class="sidebar-label">Basketball</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Baseball')">
+      <div class="sidebar-icon" style="background:#1565c0">⚾</div>
+      <span class="sidebar-label">Baseball</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Table Tennis')">
+      <div class="sidebar-icon" style="background:#00695c">🏓</div>
+      <span class="sidebar-label">Table Tennis</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Volleyball')">
+      <div class="sidebar-icon" style="background:#f57f17">🏐</div>
+      <span class="sidebar-label">Volleyball</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Ice Hockey')">
+      <div class="sidebar-icon" style="background:#006064">🏒</div>
+      <span class="sidebar-label">Ice Hockey</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Rugby')">
+      <div class="sidebar-icon" style="background:#4a148c">🏉</div>
+      <span class="sidebar-label">Rugby</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Mixed Martial Arts')">
+      <div class="sidebar-icon" style="background:#b71c1c">🥊</div>
+      <span class="sidebar-label">Mixed Martial Arts</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Darts')">
+      <div class="sidebar-icon" style="background:#37474f">🎯</div>
+      <span class="sidebar-label">Darts</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="sidebar-item" onclick="setActive(this,'Futsal')">
+      <div class="sidebar-icon" style="background:#1b5e20">🏟</div>
+      <span class="sidebar-label">Futsal</span>
+      <span class="sidebar-arrow">›</span>
+    </div>
+    <div class="whatsapp-btn">
+      <div class="whatsapp-icon">W</div>
+      <div>
+        <div style="font-weight:600;font-size:11px">Get Instant ID On Whatsapp</div>
+        <div style="color:#aaa;font-size:10px">Join WhatsApp Channel (For Bonus)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- BANNERS -->
+    <div class="banner-row">
+      <div class="banner-card-bg" style="background:linear-gradient(135deg,#1a237e,#283593);color:#fff">EZUGI<br><span style="font-size:9px;font-weight:400">LIVE CASINO</span></div>
+      <div class="banner-card-bg" style="background:linear-gradient(135deg,#e65100,#bf360c);color:#fff">⚡ LIGHTNING<br><span style="font-size:9px;font-weight:400">ROULETTE</span></div>
+      <div class="banner-card-bg" style="background:linear-gradient(135deg,#4a148c,#6a1b9a);color:#fff">MARBLE<br><span style="font-size:9px;font-weight:400">RUN</span></div>
+      <div class="banner-card-bg" style="background:linear-gradient(135deg,#880e4f,#ad1457);color:#fff">💃 SEXY<br><span style="font-size:9px;font-weight:400">BACCARAT</span></div>
+      <div class="banner-card-bg" style="background:linear-gradient(135deg,#006064,#00838f);color:#fff">🅰 ANDAR<br><span style="font-size:9px;font-weight:400">BAHAR</span></div>
+      <div class="banner-card-bg" style="background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff">💣 MINES<br><span style="font-size:9px;font-weight:400">GAME</span></div>
+      <div class="banner-card-bg" style="background:linear-gradient(135deg,#b71c1c,#c62828);color:#fff">👙 BIKINI<br><span style="font-size:9px;font-weight:400">GAMES</span></div>
+      <div class="banner-card-bg" style="background:linear-gradient(135deg,#37474f,#546e7a);color:#fff">🎰 COLOR<br><span style="font-size:9px;font-weight:400">PREDICTION</span></div>
+    </div>
+
+    <!-- INPLAY HEADER -->
+    <div class="section-header">
+      <div class="inplay-dot"></div>
+      <span class="section-title">INPLAY</span>
+    </div>
+
+    <!-- COLUMN HEADERS -->
+    <div class="col-headers">
+      <div class="col-match-spacer"></div>
+      <div class="col-labels">
+        <div class="col-label back" style="grid-column:span 2;text-align:center">1</div>
+        <div class="col-label" style="grid-column:span 2;text-align:center;color:#888">X</div>
+        <div class="col-label lay" style="grid-column:span 2;text-align:center">2</div>
+      </div>
+    </div>
+
+    <!-- CRICKET SECTION -->
+    <div class="sport-section">
+      <div class="sport-header">
+        <span style="font-size:14px">🏏</span>
+        <span class="sport-header-name">CRICKET</span>
+        <span class="tag">+LIVE</span>
+        <span class="tag virtual">+VIRTUAL</span>
+        <span class="tag premium">+PREMIUM</span>
+      </div>
+
+      <!-- Match rows -->
+      <div class="match-row" onclick="openMatch('Royal Challengers Bengaluru v Gujarat Titans')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 19:20</div>
+          <div class="match-name">Royal Challengers Bengaluru v Gujarat Titans</div>
+          <div class="match-icons">
+            <div class="mi mi-live">●</div>
+            <div class="mi mi-tv">📺</div>
+            <div class="mi mi-f">F</div>
+            <div class="mi mi-bm">BM</div>
+            <div class="mi mi-t">T</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell back-deep"><span class="odds-val">1.73</span><span class="odds-sub">376.76</span></div>
+          <div class="odds-cell back"><span class="odds-val">1.74</span><span class="odds-sub">9468.08</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell lay"><span class="odds-val">2.36</span><span class="odds-sub">537.52</span></div>
+          <div class="odds-cell lay-deep"><span class="odds-val">2.38</span><span class="odds-sub">2450.59</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Indian Premier League')">
+        <div class="match-info">
+          <div class="match-time">25/03/2026 19:20</div>
+          <div class="match-name">Indian Premier League</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+            <div class="mi mi-f">F</div>
+            <div class="mi mi-bm">BM</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Pakistan Super League')">
+        <div class="match-info">
+          <div class="match-time">26/03/2026 17:30</div>
+          <div class="match-name">Pakistan Super League</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+            <div class="mi mi-bm">BM</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Nepal A v Oman')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 09:15</div>
+          <div class="match-name">Nepal A v Oman</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+            <div class="mi mi-tv">📺</div>
+            <div class="mi mi-p">P</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell back-deep"><span class="odds-val">1.31</span></div>
+          <div class="odds-cell back"><span class="odds-val">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell lay"><span class="odds-val">3.2</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Central Districts SRL V Auckland SRL')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 11:00</div>
+          <div class="match-name">Central Districts SRL V Auckland SRL</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Nepal W v Vanuatu W')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 12:30</div>
+          <div class="match-name">Nepal W v Vanuatu W</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+            <div class="mi mi-tv">📺</div>
+            <div class="mi mi-p">P</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell back-deep"><span class="odds-val">1.5</span></div>
+          <div class="odds-cell back"><span class="odds-val">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell lay"><span class="odds-val">2.42</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Sydney Sixers SRL V Brisbane Heat SRL')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 12:00</div>
+          <div class="match-name">Sydney Sixers SRL V Brisbane Heat SRL</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Gladiators v Knights')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 12:00</div>
+          <div class="match-name">Gladiators v Knights</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+            <div class="mi mi-p">P</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell back-deep"><span class="odds-val">5.1</span></div>
+          <div class="odds-cell back"><span class="odds-val">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell lay"><span class="odds-val">1.13</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Pakistan SRL V Sri Lanka SRL')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 13:00</div>
+          <div class="match-name">Pakistan SRL V Sri Lanka SRL</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('WEST INDIES T10 VS SOUTH AFRICA T10')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 13:30</div>
+          <div class="match-name">🔴 WEST INDIES T10 VS SOUTH AFRICA T10</div>
+          <div class="match-icons">
+            <div class="mi mi-tv">📺</div>
+            <div class="mi mi-co">CO</div>
+            <div class="mi mi-bm">BM</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('WEST INDIES T10 VS SRI LANKA T10')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 13:40</div>
+          <div class="match-name">🔴 WEST INDIES T10 VS SRI LANKA T10</div>
+          <div class="match-icons">
+            <div class="mi mi-tv">📺</div>
+            <div class="mi mi-co">CO</div>
+            <div class="mi mi-f">F</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('BIRMINGHAM PHOENIX SO V LONDON SPIRIT SO')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 14:00</div>
+          <div class="match-name">🏏 BIRMINGHAM PHOENIX SO V LONDON SPIRIT SO</div>
+          <div class="match-icons">
+            <div class="mi mi-tv">📺</div>
+            <div class="mi mi-co">CO</div>
+            <div class="mi mi-bm">BM</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Bodoland v Kokrajhar')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 14:00</div>
+          <div class="match-name">Bodoland v Kokrajhar</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+            <div class="mi mi-p">P</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell back-deep"><span class="odds-val">1.33</span></div>
+          <div class="odds-cell back"><span class="odds-val">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell lay"><span class="odds-val">2.88</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('CORA JADE VS CARMELLA')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 14:10</div>
+          <div class="match-name">🔴 CORA JADE VS CARMELLA</div>
+          <div class="match-icons">
+            <div class="mi mi-tv">📺</div>
+            <div class="mi mi-co">CO</div>
+            <div class="mi mi-bm">BM</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('RANDY ORTON VS UNDERTAKER')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 14:40</div>
+          <div class="match-name">🔴 RANDY ORTON VS UNDERTAKER</div>
+          <div class="match-icons">
+            <div class="mi mi-co">CO</div>
+            <div class="mi mi-bm">BM</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Hyderabad Kingsmen v Islamabad United')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 19:20</div>
+          <div class="match-name">Hyderabad Kingsmen v Islamabad United</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+            <div class="mi mi-f">F</div>
+            <div class="mi mi-bm">BM</div>
+            <div class="mi mi-t">T</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell back-deep"><span class="odds-val">1.93</span><span class="odds-sub">22.22</span></div>
+          <div class="odds-cell back"><span class="odds-val">1.96</span><span class="odds-sub">17.24</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell lay"><span class="odds-val">2.04</span><span class="odds-sub">16.66</span></div>
+          <div class="odds-cell lay-deep"><span class="odds-val">2.08</span><span class="odds-sub">60.53</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('Delhi Capitals v Punjab Kings')">
+        <div class="match-info">
+          <div class="match-time">25/04/2026 15:20</div>
+          <div class="match-name">Delhi Capitals v Punjab Kings</div>
+          <div class="match-icons">
+            <div class="mi mi-live" style="background:#25d366">●</div>
+            <div class="mi mi-f">F</div>
+            <div class="mi mi-bm">BM</div>
+            <div class="mi mi-t">T</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell back-deep"><span class="odds-val">2.26</span><span class="odds-sub">4.26</span></div>
+          <div class="odds-cell back"><span class="odds-val">2.36</span><span class="odds-sub">14.77</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell lay"><span class="odds-val">1.74</span><span class="odds-sub">20.62</span></div>
+          <div class="odds-cell lay-deep"><span class="odds-val">1.8</span><span class="odds-sub">12.21</span></div>
+        </div>
+      </div>
+
+      <div class="match-row" onclick="openMatch('MIAMI GRAND PRIX - RACE')">
+        <div class="match-info">
+          <div class="match-time">04/05/2026 12:30</div>
+          <div class="match-name">🏎 MIAMI GRAND PRIX - RACE</div>
+          <div class="match-icons">
+            <div class="mi mi-bm">BM</div>
+          </div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTBALL SECTION -->
+    <div class="sport-section">
+      <div class="sport-header">
+        <span style="font-size:14px">⚽</span>
+        <span class="sport-header-name">FOOTBALL</span>
+        <span class="tag">+LIVE</span>
+      </div>
+      <div class="match-row" onclick="openMatch('Manchester City v Arsenal')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 20:00</div>
+          <div class="match-name">Manchester City v Arsenal</div>
+          <div class="match-icons"><div class="mi mi-live">●</div><div class="mi mi-tv">📺</div><div class="mi mi-bm">BM</div></div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell back-deep"><span class="odds-val">2.12</span></div>
+          <div class="odds-cell back"><span class="odds-val">2.14</span></div>
+          <div class="odds-cell back" style="background:#b0c4de"><span class="odds-val">3.55</span></div>
+          <div class="odds-cell lay" style="background:#ffa07a"><span class="odds-val">3.6</span></div>
+          <div class="odds-cell lay"><span class="odds-val">3.45</span></div>
+          <div class="odds-cell lay-deep"><span class="odds-val">3.5</span></div>
+        </div>
+      </div>
+      <div class="match-row" onclick="openMatch('Real Madrid v Barcelona')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 21:00</div>
+          <div class="match-name">Real Madrid v Barcelona</div>
+          <div class="match-icons"><div class="mi mi-live">●</div><div class="mi mi-tv">📺</div><div class="mi mi-f">F</div><div class="mi mi-bm">BM</div></div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell back-deep"><span class="odds-val">2.68</span></div>
+          <div class="odds-cell back"><span class="odds-val">2.72</span></div>
+          <div class="odds-cell back" style="background:#b0c4de"><span class="odds-val">3.25</span></div>
+          <div class="odds-cell lay" style="background:#ffa07a"><span class="odds-val">3.3</span></div>
+          <div class="odds-cell lay"><span class="odds-val">2.54</span></div>
+          <div class="odds-cell lay-deep"><span class="odds-val">2.58</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TENNIS SECTION -->
+    <div class="sport-section">
+      <div class="sport-header">
+        <span style="font-size:14px">🎾</span>
+        <span class="sport-header-name">TENNIS</span>
+        <span class="tag">+LIVE</span>
+      </div>
+      <div class="match-row" onclick="openMatch('Novak Djokovic v Carlos Alcaraz')">
+        <div class="match-info">
+          <div class="match-time">24/04/2026 15:00</div>
+          <div class="match-name">Novak Djokovic v Carlos Alcaraz</div>
+          <div class="match-icons"><div class="mi mi-live">●</div><div class="mi mi-bm">BM</div></div>
+        </div>
+        <div class="odds-cols">
+          <div class="odds-cell back-deep"><span class="odds-val">1.88</span></div>
+          <div class="odds-cell back"><span class="odds-val">1.9</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell empty"><span class="odds-dash">-</span></div>
+          <div class="odds-cell lay"><span class="odds-val">2.02</span></div>
+          <div class="odds-cell lay-deep"><span class="odds-val">2.05</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="rp-title">Play Games</div>
+
+    <div style="padding:8px;display:flex;flex-direction:column;gap:8px;">
+      <div class="rp-game" style="border-radius:8px;overflow:hidden;position:relative;cursor:pointer">
+        <div class="rp-game-bg" style="background:linear-gradient(135deg,#1a237e 0%,#4a148c 100%)">
+          <div style="text-align:center">
+            <div style="font-size:28px">🎰</div>
+            <div style="color:#c9a227;font-size:14px;font-weight:800;letter-spacing:2px">MAC88</div>
+            <div style="color:#fff;font-size:11px">ROULETTE</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div class="rp-game" style="border-radius:8px;overflow:hidden;height:90px">
+          <div class="rp-game-bg" style="background:linear-gradient(135deg,#1b5e20,#388e3c);height:90px;font-size:11px;flex-direction:column;gap:4px">
+            <span style="font-size:22px">🎮</span>
+            <span style="color:#c9a227;font-weight:700">MAC88</span>
+            <span style="font-size:10px;color:#ccc">VIRTUAL GAMES</span>
+          </div>
+        </div>
+        <div class="rp-game" style="border-radius:8px;overflow:hidden;height:90px">
+          <div class="rp-game-bg" style="background:linear-gradient(135deg,#b71c1c,#e53935);height:90px;font-size:11px;flex-direction:column;gap:4px">
+            <span style="font-size:22px">🃏</span>
+            <span style="color:#fff;font-weight:700">MAC88</span>
+            <span style="font-size:10px;color:#ffc">CASINO</span>
+          </div>
+        </div>
+        <div class="rp-game" style="border-radius:8px;overflow:hidden;height:90px">
+          <div class="rp-game-bg" style="background:linear-gradient(135deg,#e65100,#f57c00);height:90px;font-size:11px;flex-direction:column;gap:4px">
+            <span style="font-size:22px">⚡</span>
+            <span style="color:#fff;font-weight:700">MAC</span>
+            <span style="font-size:10px;color:#ffe">EXCITE</span>
+          </div>
+        </div>
+        <div class="rp-game" style="border-radius:8px;overflow:hidden;height:90px">
+          <div class="rp-game-bg" style="background:linear-gradient(135deg,#4a148c,#7b1fa2);height:90px;font-size:11px;flex-direction:column;gap:4px">
+            <span style="font-size:22px">💎</span>
+            <span style="color:#fff;font-weight:700">CREED</span>
+            <span style="font-size:10px;color:#ddf">SLOTS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<!-- MODAL -->
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center;">
+  <div style="background:#1e1e2e;border:1px solid #c9a227;border-radius:10px;padding:24px;min-width:320px;max-width:480px;position:relative;">
+    <button onclick="closeModal()" style="position:absolute;top:10px;right:14px;background:none;border:none;color:#aaa;font-size:20px;cursor:pointer">✕</button>
+    <h3 style="color:#c9a227;margin-bottom:8px;font-size:15px" id="modal-title">Match</h3>
+    <p style="color:#aaa;font-size:12px;margin-bottom:16px">Please login or register to place a bet on this match.</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn-login" onclick="closeModal()">LOGIN</button>
+      <button class="btn-register" onclick="closeModal()">REGISTER</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function setActive(el, name) {
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function openMatch(name) {
+    document.getElementById('modal-title').textContent = name;
+    document.getElementById('modal').style.display = 'flex';
+  }
+  function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+  }
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Live odds flicker
+  function randomOddsFlicker() {
+    document.querySelectorAll('.odds-val').forEach(el => {
+      if (Math.random() < 0.05 && el.textContent !== '-') {
+        const val = parseFloat(el.textContent);
+        if (!isNaN(val)) {
+          const delta = (Math.random() - 0.5) * 0.04;
+          el.textContent = Math.max(1.01, val + delta).toFixed(2);
+          el.style.color = delta > 0 ? '#2ecc71' : '#e74c3c';
+          setTimeout(() => el.style.color = '', 600);
+        }
+      }
+    });
+  }
+  setInterval(randomOddsFlicker, 2000);
+</script>
+</body>
+</html>
